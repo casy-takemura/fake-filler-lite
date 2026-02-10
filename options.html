@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fake Filler Lite - Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Fake Filler Lite</h1>
+    <p class="subtitle">Settings</p>
+
+    <form id="settings-form">
+      <div class="field">
+        <label for="ignored-fields">Ignored Fields <span class="hint">(comma-separated)</span></label>
+        <input type="text" id="ignored-fields" placeholder="captcha, search, otp, 2fa">
+      </div>
+
+      <div class="field">
+        <label for="confirm-fields">Confirmation Field Patterns <span class="hint">(comma-separated)</span></label>
+        <input type="text" id="confirm-fields" placeholder="confirm, repeat, retype, verify">
+      </div>
+
+      <div class="field checkbox-field">
+        <label>
+          <input type="checkbox" id="ignore-hidden">
+          Ignore hidden fields
+        </label>
+      </div>
+
+      <div class="field checkbox-field">
+        <label>
+          <input type="checkbox" id="ignore-with-content">
+          Ignore fields that already have content
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="default-password">Default Password</label>
+        <input type="text" id="default-password" placeholder="Pa$$w0rd!">
+      </div>
+
+      <div class="field">
+        <label for="max-text-length">Max Text Length</label>
+        <input type="number" id="max-text-length" min="1" max="200" placeholder="20">
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="save-btn">Save Settings</button>
+        <span id="save-status" class="save-status"></span>
+      </div>
+    </form>
+
+    <div class="shortcuts">
+      <h2>Keyboard Shortcuts</h2>
+      <table>
+        <tr>
+          <td><kbd>Ctrl+Shift+F</kbd> / <kbd>Cmd+Shift+F</kbd></td>
+          <td>Fill all inputs on the page</td>
+        </tr>
+      </table>
+      <p class="hint">
+        Additional shortcuts can be configured at
+        <code>chrome://extensions/shortcuts</code>
+      </p>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
