@@ -75,8 +75,8 @@ class ElementFiller {
         this.previousLastName = value;
         break;
       case "fullName":
-        value = (this.previousFirstName || this.generator.firstName()) +
-          " " + (this.previousLastName || this.generator.lastName());
+        value = (this.previousLastName || this.generator.lastName()) +
+          " " + (this.previousFirstName || this.generator.firstName());
         break;
       case "username":
         value = this.generator.username();

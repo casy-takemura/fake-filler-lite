@@ -1,3 +1,22 @@
+var CONTENT_SCRIPTS = [
+  "dummy-data.js",
+  "data-generator.js",
+  "element-filler.js",
+  "form-filler.js",
+  "content.js"
+];
+
+function sendMessageToTab(tabId, message, options) {
+  chrome.tabs.sendMessage(tabId, message, options).catch(function () {
+    chrome.scripting.executeScript({
+      target: { tabId: tabId, allFrames: true },
+      files: CONTENT_SCRIPTS
+    }).then(function () {
+      chrome.tabs.sendMessage(tabId, message, options).catch(function () {});
+    }).catch(function () {});
+  });
+}
+
 chrome.runtime.onInstalled.addListener(function () {
   chrome.contextMenus.create({
     id: "fake-filler-all",
@@ -29,9 +48,9 @@ chrome.contextMenus.onClicked.addListener(function (info, tab) {
   if (!messageType) return;
 
   if (messageType === "fillAllInputs") {
-    chrome.tabs.sendMessage(tab.id, { type: messageType });
+    sendMessageToTab(tab.id, { type: messageType });
   } else {
-    chrome.tabs.sendMessage(tab.id, { type: messageType }, { frameId: info.frameId });
+    sendMessageToTab(tab.id, { type: messageType }, { frameId: info.frameId });
   }
 });
 
@@ -47,12 +66,12 @@ chrome.commands.onCommand.addListener(function (command) {
 
     var messageType = commandMap[command];
     if (messageType) {
-      chrome.tabs.sendMessage(tabs[0].id, { type: messageType });
+      sendMessageToTab(tabs[0].id, { type: messageType });
     }
   });
 });
 
 chrome.action.onClicked.addListener(function (tab) {
   if (!tab || !tab.id) return;
-  chrome.tabs.sendMessage(tab.id, { type: "fillAllInputs" });
+  sendMessageToTab(tab.id, { type: "fillAllInputs" });
 });

@@ -27,26 +27,25 @@ class DataGenerator {
     for (let i = 0; i < count; i++) {
       result.push(this.randomElement(DummyData.wordBank));
     }
-    let text = result.join(" ");
+    let text = result.join("");
     if (maxLength && text.length > maxLength) {
-      text = text.substring(0, maxLength).replace(/\s+\S*$/, "");
+      text = text.substring(0, maxLength);
     }
-    return text || result[0].substring(0, maxLength);
+    return text || result[0];
   }
 
   paragraph(sentenceCount) {
     sentenceCount = sentenceCount || 3;
     const sentences = [];
     for (let i = 0; i < sentenceCount; i++) {
-      const wordCount = this.randomNumber(5, 12);
+      const wordCount = this.randomNumber(3, 8);
       const words = [];
       for (let j = 0; j < wordCount; j++) {
         words.push(this.randomElement(DummyData.wordBank));
       }
-      words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
-      sentences.push(words.join(" ") + ".");
+      sentences.push(words.join("") + "。");
     }
-    return sentences.join(" ");
+    return sentences.join("");
   }
 
   firstName() {
@@ -58,16 +57,15 @@ class DataGenerator {
   }
 
   fullName() {
-    return this.firstName() + " " + this.lastName();
+    return this.lastName() + " " + this.firstName();
   }
 
   username() {
-    const first = this.firstName().toLowerCase();
-    const last = this.lastName().toLowerCase();
+    const first = this.scrambledWord(3, 6);
+    const last = this.scrambledWord(3, 6);
     const num = this.randomNumber(1, 99);
     const formats = [
       first + "." + last,
-      first.charAt(0) + last,
       first + num,
       first + "." + last + num,
       first + "_" + last
@@ -87,10 +85,19 @@ class DataGenerator {
   }
 
   phoneNumber() {
-    const area = this.randomNumber(200, 999);
-    const mid = this.randomNumber(200, 999);
-    const last = this.randomNumber(1000, 9999);
-    return "(" + area + ") " + mid + "-" + last;
+    const formats = [
+      function (g) { return "0" + g.randomNumber(1, 9) + "0-" + g.randomNumber(1000, 9999) + "-" + g.randomNumber(1000, 9999); },
+      function (g) { return "03-" + g.randomNumber(1000, 9999) + "-" + g.randomNumber(1000, 9999); },
+      function (g) { return "06-" + g.randomNumber(1000, 9999) + "-" + g.randomNumber(1000, 9999); },
+      function (g) { return "045-" + g.randomNumber(100, 999) + "-" + g.randomNumber(1000, 9999); },
+      function (g) { return "048-" + g.randomNumber(100, 999) + "-" + g.randomNumber(1000, 9999); }
+    ];
+    return this.randomElement(formats)(this);
+  }
+
+  mobilePhone() {
+    var prefix = this.randomElement(["070", "080", "090"]);
+    return prefix + "-" + this.randomNumber(1000, 9999) + "-" + this.randomNumber(1000, 9999);
   }
 
   website() {
@@ -100,10 +107,11 @@ class DataGenerator {
   }
 
   address() {
-    const num = this.randomNumber(1, 9999);
-    const street = this.scrambledWord(5, 10);
-    const suffix = this.randomElement(DummyData.streetSuffixes);
-    return num + " " + street.charAt(0).toUpperCase() + street.slice(1) + " " + suffix;
+    const town = this.randomElement(DummyData.townNames);
+    const chome = this.randomNumber(1, 9);
+    const ban = this.randomNumber(1, 30);
+    const go = this.randomNumber(1, 20);
+    return town + chome + "-" + ban + "-" + go;
   }
 
   city() {
@@ -111,11 +119,13 @@ class DataGenerator {
   }
 
   state() {
-    return this.randomElement(DummyData.states);
+    return this.randomElement(DummyData.prefectures);
   }
 
   zipCode() {
-    return String(this.randomNumber(10000, 99999));
+    var first = String(this.randomNumber(100, 999));
+    var second = String(this.randomNumber(1000, 9999));
+    return first + "-" + second;
   }
 
   country() {
@@ -123,9 +133,13 @@ class DataGenerator {
   }
 
   organizationName() {
+    const style = this.randomNumber(0, 1);
     const name = this.lastName();
     const suffix = this.randomElement(DummyData.organizationSuffixes);
-    return name + " " + suffix;
+    if (suffix === "株式会社" || suffix === "有限会社" || suffix === "合同会社") {
+      return style === 0 ? suffix + name : name + suffix;
+    }
+    return name + suffix;
   }
 
   date(minStr, maxStr) {
